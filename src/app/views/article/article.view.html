@@ -30,28 +30,7 @@
         <div class="article-body">
 
             <div class="text-content">
-                <section class="content-section" *ngFor="let section of article.sections">
-
-                    <h2>{{ section.heading }}</h2>
-
-                    <ng-container [ngSwitch]="section.type">
-
-                        <ul *ngSwitchCase="'references-list'" class="references-list">
-
-                            <li *ngFor="let ref of section.references">
-                                <a [routerLink]="['/article', ref.type, ref.id]" class="reference">
-                                    {{ ref.name }}
-                                </a>
-                            </li>
-                        </ul>
-
-                        <p *ngSwitchCase="'text'">
-                            {{ section.content }}
-                        </p>
-
-                    </ng-container>
-
-                </section>
+                <app-article-section *ngFor="let section of article.sections" [section]="section"></app-article-section>
             </div>
 
             <aside class="article-infobox" *ngIf="article.infobox">

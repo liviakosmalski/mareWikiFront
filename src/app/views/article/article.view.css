@@ -53,7 +53,7 @@
     line-height: 1.6;
 }
 
-.content-section+.content-section {
+app-article-section + app-article-section {
     margin-top: 32px;
 }
 

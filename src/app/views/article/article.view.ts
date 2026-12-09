@@ -1,10 +1,11 @@
 
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 import { InfoboxComponent } from '../../components/infobox/infobox.component';
 import { CommentsComponent } from '../../components/comments/comments.component';
+import { ArticleSectionComponent } from '../../components/article-section/article-section.component';
 
 import { Article } from '../../interfaces/article/article.interface';
 import { ArticleService } from '../../services/article/article';
@@ -14,9 +15,9 @@ import { ArticleService } from '../../services/article/article';
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     InfoboxComponent,
-    CommentsComponent
+    CommentsComponent,
+    ArticleSectionComponent
   ],
   templateUrl: './article.view.html',
   styleUrl: './article.view.css',
