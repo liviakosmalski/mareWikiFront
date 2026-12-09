@@ -6,6 +6,8 @@ import { MOCK_ANCESTRIES } from '../mocks/ancestry.mock';
 
 import { formatDate } from '../utils/formatters.utils';
 
+import { ANCESTRY_ARTICLE_CONFIG } from '../configs/articles/ancestry-article.config';
+
 export function getAncestryArticle(id: string): Article | null {
 
     const ancestry = MOCK_ANCESTRIES.find(
@@ -16,28 +18,44 @@ export function getAncestryArticle(id: string): Article | null {
         return null;
     }
 
+    // Conteúdo das seções associado aos seus respectivos IDs
+    const contentBySection: Record<string, string | undefined> = {
+        overview: ancestry.anc_description,
+        history: ancestry.anc_history,
+        traits: ancestry.anc_traits
+    };
+
     const sections: ArticleSection[] = [];
 
-    if (ancestry.anc_description) {
-        sections.push({
-            id: 'overview',
-            heading: 'Visão Geral',
-            type: 'text',
-            content: ancestry.anc_description
-        });
-    }
+    // Percorre a configuração e monta as seções do artigo
+    for (const template of ANCESTRY_ARTICLE_CONFIG.sections) {
 
-    if (ancestry.anc_references?.length) {
-        sections.push({
-            id: 'references',
-            heading: 'Referências',
-            type: 'references-list',
-            references: ancestry.anc_references.map(ref => ({
-                type: ref.anc_type,
-                id: String(ref.anc_id),
-                name: ref.anc_name
-            }))
-        });
+        // Seção de referências
+        if (template.type === 'references-list') {
+
+            if (ancestry.anc_references?.length) {
+                sections.push({
+                    ...template,
+                    references: ancestry.anc_references.map(ref => ({
+                        type: ref.anc_type,
+                        id: String(ref.anc_id),
+                        name: ref.anc_name
+                    }))
+                });
+            }
+
+            continue;
+        }
+
+        // Demais seções de texto
+        const content = contentBySection[template.id];
+
+        if (content) {
+            sections.push({
+                ...template,
+                content
+            });
+        }
     }
 
     return {
@@ -45,13 +63,10 @@ export function getAncestryArticle(id: string): Article | null {
         type: 'ancestry',
         title: ancestry.anc_name || 'Registro',
         tags: ['Wiki', 'ANCESTRY'],
-
         author: ancestry.anc_created_by?.aut_name || 'Desconhecido',
         createdAt: ancestry.anc_created_at,
-
         lastEditedBy: ancestry.anc_updated_by?.aut_name || 'Desconhecido',
         lastEditedAt: ancestry.anc_updated_at || ancestry.anc_created_at,
-
         sections,
 
         infobox: {
