@@ -2,8 +2,8 @@ import { AncestryResponseDTO } from '../DTO/ancestry.dto';
 
 import { AncestryService } from '../services/ancestry/ancestry';
 
-import { AncestryTableRow } from '../interfaces/ancestry-table.interface';
-import { TableViewConfig } from '../interfaces/table-config.interface';
+import { AncestryTableRow } from '../interfaces/table/ancestry-table.interface';
+import { TableViewConfig } from '../interfaces/table/table-config.interface';
 
 import { formatLabel } from '../utils/formatters.utils';
 
