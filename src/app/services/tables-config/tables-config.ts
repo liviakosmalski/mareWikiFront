@@ -11,7 +11,7 @@ import {
 
 import { AncestryService } from '../ancestry/ancestry';
 
-import { createAncestryTableConfig } from '../../configs/ancestry-table.config';
+import { createAncestryTableConfig } from '../../configs/tables/ancestry-table.config';
 
 @Injectable({
   providedIn: 'root'
