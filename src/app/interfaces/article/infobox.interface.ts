@@ -1,3 +1,8 @@
+export interface InfoboxLink {
+    type: string;
+    id: string;
+}
+
 export interface InfoboxItem {
     label: string;
     value: string;
@@ -7,17 +12,13 @@ export interface InfoboxItem {
 export interface InfoboxSection {
     title: string;
     items: InfoboxItem[];
+
     collapsible?: boolean;
     expanded?: boolean;
 }
 
 export interface InfoboxConfig {
     title: string;
-    image: string;
+    image?: string;
     sections: InfoboxSection[];
-}
-
-interface InfoboxLink {
-    type: string;
-    id: string;
 }
