@@ -7,7 +7,7 @@ import {
   TableRow,
   TableViewConfig,
   ResolvedTableViewConfig
-} from '../../interfaces/table-config.interface';
+} from '../../interfaces/table/table-config.interface';
 
 import { AncestryService } from '../ancestry/ancestry';
 
