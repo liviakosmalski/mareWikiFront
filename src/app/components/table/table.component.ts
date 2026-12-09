@@ -8,7 +8,7 @@ import {
     TableColumn,
     TableRow,
     TableValue
-} from '../../interfaces/table-config.interface';
+} from '../../interfaces/table/table-config.interface';
 
 import {
     formatDate,
