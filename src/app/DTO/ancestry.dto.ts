@@ -5,6 +5,8 @@ export interface AncestryResponseDTO {
 
     anc_name: string;
     anc_description: string;
+    anc_history?: string;
+    anc_traits?: string;
 
     anc_image?: string;
     anc_references?: AncestryFindDTO[];
