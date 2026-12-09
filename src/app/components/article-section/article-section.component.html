@@ -1,1 +1,21 @@
-<p>article-section.component works!</p>
+<section class="content-section">
+
+    <h2>{{ section.heading }}</h2>
+
+    <ng-container [ngSwitch]="section.type">
+
+        <p *ngSwitchCase="'text'">
+            {{ section.content }}
+        </p>
+
+        <ul *ngSwitchCase="'references-list'" class="references-list">
+            <li *ngFor="let ref of section.references">
+                <a [routerLink]="['/article', ref.type, ref.id]" class="reference">
+                    {{ ref.name }}
+                </a>
+            </li>
+        </ul>
+
+    </ng-container>
+
+</section>
