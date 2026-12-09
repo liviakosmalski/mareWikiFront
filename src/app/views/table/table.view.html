@@ -1,0 +1,41 @@
+<div class="container">
+
+    <h1>{{ title() }}</h1>
+
+    @if (isLoading()) {
+
+    <div class="table-state loading-state">
+        <p>{{ loadingMessage() }}</p>
+    </div>
+
+    } @else if (errorMessage()) {
+
+    <div class="table-state error-state">
+
+        <p>{{ errorMessage() }}</p>
+
+        <button type="button" (click)="retryLoad()">
+            Tentar novamente
+        </button>
+
+    </div>
+
+    } @else if (data().length === 0) {
+
+    <div class="table-state empty-state">
+        <p>Nenhum registro encontrado.</p>
+    </div>
+
+    } @else {
+
+    @if (config(); as tableConfig) {
+
+    <app-table [columns]="tableColumns()" [data]="data()" [searchable]="tableConfig.searchable ?? true"
+        [clickableRows]="tableConfig.clickableRows ?? false" [rowActionKey]="tableConfig.rowActionKey ?? 'actions'"
+        [showHeader]="tableConfig.showHeader ?? true" />
+
+    }
+
+    }
+
+</div>

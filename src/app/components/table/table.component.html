@@ -1,0 +1,460 @@
+<div class="table-wrapper">
+
+    <!-- Toolbar -->
+    <div class="table-controls-container" *ngIf="searchable || columns.length > 0">
+
+        <div class="table-toolbar">
+
+            <div class="table-search-container" *ngIf="searchable">
+                <label class="visually-hidden" for="table-search">
+                    Pesquisar registros
+                </label>
+
+                <input id="table-search" type="search" class="table-search-input" [ngModel]="searchTerm()"
+                    (ngModelChange)="onSearchChange($event)" placeholder="Pesquisar..." autocomplete="off" />
+            </div>
+
+            <div class="table-toolbar-actions">
+
+                <!-- Filtros -->
+                <button type="button" class="filter-trigger-button" [class.has-filters]="hasActiveFilters()"
+                    [attr.aria-expanded]="isModalOpen" aria-haspopup="dialog" (click)="isModalOpen = true">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        filter_list
+                    </span>
+
+                    <span>Filtros</span>
+
+                    <span *ngIf="hasActiveFilters()" class="filter-count" aria-hidden="true">
+                        {{ activeFilterCount() }}
+                    </span>
+
+                    <span class="visually-hidden" *ngIf="hasActiveFilters()">
+                        {{ activeFilterCount() }} filtros ativos
+                    </span>
+                </button>
+
+                <!-- Colunas -->
+                <div class="column-visibility-container" *ngIf="columns.length > 0">
+
+                    <button type="button" class="column-visibility-button" [class.active]="showColumnMenu()"
+                        [attr.aria-expanded]="showColumnMenu()" aria-controls="column-visibility-menu"
+                        (click)="toggleColumnMenu()">
+                        <span class="material-symbols-outlined" aria-hidden="true">
+                            view_column
+                        </span>
+
+                        <span>Colunas</span>
+
+                        <span class="column-visibility-arrow" aria-hidden="true">
+                            {{ showColumnMenu() ? '▲' : '▼' }}
+                        </span>
+                    </button>
+
+                    @if (showColumnMenu()) {
+                    <div id="column-visibility-menu" class="column-visibility-menu" role="group"
+                        aria-label="Selecionar colunas visíveis" (keydown.escape)="closeColumnMenu()">
+                        <span class="column-visibility-title">
+                            Colunas visíveis
+                        </span>
+
+                        @for (col of columns; track col.key) {
+                        <button type="button" class="column-option" [class.selected]="isColumnVisible(col.key)"
+                            [class.disabled]="
+                                        col.hideable === false ||
+                                        (isColumnVisible(col.key) && visibleColumns().length === 1)
+                                    " [disabled]="
+                                        col.hideable === false ||
+                                        (isColumnVisible(col.key) && visibleColumns().length === 1)
+                                    " [attr.aria-pressed]="isColumnVisible(col.key)" (click)="toggleColumn(col.key)">
+                            <span class="column-option-checkbox" aria-hidden="true">
+                                @if (isColumnVisible(col.key)) {
+                                <span class="material-symbols-outlined">
+                                    check
+                                </span>
+                                }
+                            </span>
+
+                            <span>{{ col.label }}</span>
+                        </button>
+                        }
+                    </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Modal de filtros -->
+        <app-modal [(open)]="isModalOpen" title="Filtros" size="medium">
+
+            <div class="filters-modal-content">
+
+                <div class="column-filters-group" *ngIf="searchable">
+
+                    @for (col of columns; track col.key) {
+
+                    <!-- Texto -->
+                    @if ((!col.type || col.type === 'text') && col.filterable && hasMultipleFilterOptions(col.key)) {
+                    <div class="column-filter">
+
+                        <label [for]="'text-filter-' + col.key">
+                            {{ col.label }}
+                        </label>
+
+                        <select [id]="'text-filter-' + col.key" class="select filter-control"
+                            [ngModel]="columnFilters()[col.key]?.value ?? ''"
+                            (ngModelChange)="onColumnFilterChange(col.key, 'value', $event)">
+                            <option value="">Todos</option>
+
+                            @for (option of filterOptions()[col.key]; track option) {
+                            <option [value]="option">
+                                {{ option }}
+                            </option>
+                            }
+                        </select>
+
+                    </div>
+                    }
+
+                    <!-- Número -->
+                    @else if (col.type === 'number' && col.filterable) {
+                    <div class="column-filter">
+
+                        <span class="column-filter-label">
+                            {{ col.label }}
+                        </span>
+
+                        <div class="filter-range">
+
+                            <div class="filter-field">
+                                <label [for]="'number-min-' + col.key">
+                                    Mínimo
+                                </label>
+
+                                <input [id]="'number-min-' + col.key" type="number" class="filter-control"
+                                    [class.filter-invalid]="!!numberRangeErrors()[col.key]"
+                                    [attr.aria-invalid]="!!numberRangeErrors()[col.key]"
+                                    [attr.aria-describedby]="numberRangeErrors()[col.key] ? 'number-error-' + col.key : null"
+                                    placeholder="Mínimo" [ngModel]="columnFilters()[col.key]?.min ?? ''"
+                                    (ngModelChange)="onColumnFilterChange(col.key, 'min', $event)" />
+                            </div>
+
+                            <div class="filter-field">
+                                <label [for]="'number-max-' + col.key">
+                                    Máximo
+                                </label>
+
+                                <input [id]="'number-max-' + col.key" type="number" class="filter-control"
+                                    [class.filter-invalid]="!!numberRangeErrors()[col.key]"
+                                    [attr.aria-invalid]="!!numberRangeErrors()[col.key]"
+                                    [attr.aria-describedby]="numberRangeErrors()[col.key] ? 'number-error-' + col.key : null"
+                                    placeholder="Máximo" [ngModel]="columnFilters()[col.key]?.max ?? ''"
+                                    (ngModelChange)="onColumnFilterChange(col.key, 'max', $event)" />
+                            </div>
+
+                        </div>
+
+                        <small *ngIf="numberRangeErrors()[col.key]" class="filter-error"
+                            [id]="'number-error-' + col.key" role="alert">
+                            {{ numberRangeErrors()[col.key] }}
+                        </small>
+
+                    </div>
+                    }
+
+                    <!-- Data -->
+                    @else if (col.type === 'date' && col.filterable) {
+                    <div class="column-filter">
+
+                        <span class="column-filter-label">
+                            {{ col.label }}
+                        </span>
+
+                        <div class="filter-range">
+
+                            <div class="filter-field">
+                                <label [for]="'date-start-' + col.key">
+                                    De
+                                </label>
+
+                                <input [id]="'date-start-' + col.key" type="date" class="filter-control"
+                                    [class.filter-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-describedby]="dateRangeErrors()[col.key] ? 'date-error-' + col.key : null"
+                                    [ngModel]="columnFilters()[col.key]?.start ?? ''"
+                                    [max]="columnFilters()[col.key]?.end || null"
+                                    (ngModelChange)="onColumnFilterChange(col.key, 'start', $event)" />
+                            </div>
+
+                            <div class="filter-field">
+                                <label [for]="'date-end-' + col.key">
+                                    Até
+                                </label>
+
+                                <input [id]="'date-end-' + col.key" type="date" class="filter-control"
+                                    [class.filter-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-describedby]="dateRangeErrors()[col.key] ? 'date-error-' + col.key : null"
+                                    [ngModel]="columnFilters()[col.key]?.end ?? ''"
+                                    [min]="columnFilters()[col.key]?.start || null"
+                                    (ngModelChange)="onColumnFilterChange(col.key, 'end', $event)" />
+                            </div>
+
+                        </div>
+
+                        <small *ngIf="dateRangeErrors()[col.key]" class="filter-error" [id]="'date-error-' + col.key"
+                            role="alert">
+                            {{ dateRangeErrors()[col.key] }}
+                        </small>
+
+                    </div>
+                    }
+
+                    <!-- Data e horário -->
+                    @else if (col.type === 'datetime' && col.filterable) {
+                    <div class="column-filter">
+
+                        <span class="column-filter-label">
+                            {{ col.label }}
+                        </span>
+
+                        <div class="filter-range">
+
+                            <div class="filter-field">
+                                <label [for]="'datetime-start-' + col.key">
+                                    De
+                                </label>
+
+                                <input [id]="'datetime-start-' + col.key" type="datetime-local"
+                                    class="filter-control datetime-control"
+                                    [class.filter-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-describedby]="dateRangeErrors()[col.key] ? 'datetime-error-' + col.key : null"
+                                    [ngModel]="columnFilters()[col.key]?.start ?? ''"
+                                    [max]="columnFilters()[col.key]?.end || null"
+                                    (ngModelChange)="onColumnFilterChange(col.key, 'start', $event)" />
+                            </div>
+
+                            <div class="filter-field">
+                                <label [for]="'datetime-end-' + col.key">
+                                    Até
+                                </label>
+
+                                <input [id]="'datetime-end-' + col.key" type="datetime-local"
+                                    class="filter-control datetime-control"
+                                    [class.filter-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-invalid]="!!dateRangeErrors()[col.key]"
+                                    [attr.aria-describedby]="dateRangeErrors()[col.key] ? 'datetime-error-' + col.key : null"
+                                    [ngModel]="columnFilters()[col.key]?.end ?? ''"
+                                    [min]="columnFilters()[col.key]?.start || null"
+                                    (ngModelChange)="onColumnFilterChange(col.key, 'end', $event)" />
+                            </div>
+
+                        </div>
+
+                        <small *ngIf="dateRangeErrors()[col.key]" class="filter-error"
+                            [id]="'datetime-error-' + col.key" role="alert">
+                            {{ dateRangeErrors()[col.key] }}
+                        </small>
+
+                    </div>
+                    }
+
+                    <!-- Booleano -->
+                    @else if (col.type === 'boolean' && col.filterable) {
+                    <div class="column-filter">
+
+                        <label [for]="'boolean-filter-' + col.key">
+                            {{ col.label }}
+                        </label>
+
+                        <select [id]="'boolean-filter-' + col.key" class="select filter-control"
+                            [ngModel]="columnFilters()[col.key]?.value ?? ''"
+                            (ngModelChange)="onColumnFilterChange(col.key, 'value', $event)">
+                            <option value="">Todos</option>
+                            <option value="true">Sim</option>
+                            <option value="false">Não</option>
+                        </select>
+
+                    </div>
+                    }
+
+                    }
+
+                </div>
+
+                <div class="filters-empty-state" *ngIf="!hasFilterableColumns()">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        filter_alt_off
+                    </span>
+
+                    <p>Não existem filtros disponíveis para esta tabela.</p>
+                </div>
+
+                <footer class="filters-modal-footer">
+
+                    <button type="button" class="filter-clear-button" [disabled]="!hasFilterCriteria()"
+                        (click)="clearAllFilters()">
+                        <span class="material-symbols-outlined" aria-hidden="true">
+                            filter_list_off
+                        </span>
+
+                        <span>Limpar todos</span>
+                    </button>
+
+                    <button type="button" class="btn-success filter-done-button" (click)="closeFiltersModal()">
+                        Concluir
+                    </button>
+
+                </footer>
+
+            </div>
+
+        </app-modal>
+
+    </div>
+
+    <!-- Tabela -->
+    <div class="table-container" role="region" aria-label="Tabela de dados" tabindex="0">
+
+        <table class="dynamic-table">
+
+            <caption class="visually-hidden">
+                Dados disponíveis na tabela. Utilize os controles de ordenação e paginação para explorar os registros.
+            </caption>
+
+            <thead>
+                <tr *ngIf="showHeader">
+
+                    @for (col of visibleColumns(); track col.key) {
+                    <th scope="col" [attr.aria-sort]="
+                                sortColumn() === col.key
+                                    ? (sortDirection() === 'asc' ? 'ascending' : 'descending')
+                                    : 'none'
+                            ">
+
+                        @if (col.sortable !== false) {
+                        <button type="button" class="sort-button" (click)="onSort(col.key)" [attr.aria-label]="
+                                        'Ordenar por ' + col.label +
+                                        (sortColumn() === col.key
+                                            ? (sortDirection() === 'asc'
+                                                ? ', ordem crescente. Ative para ordem decrescente'
+                                                : ', ordem decrescente. Ative para remover a ordenação')
+                                            : ', sem ordenação')
+                                    ">
+                            <span>{{ col.label }}</span>
+
+                            <span class="sort-icon" aria-hidden="true">
+                                @if (sortColumn() === col.key && sortDirection() === 'asc') {
+                                ▲
+                                }
+                                @else if (sortColumn() === col.key && sortDirection() === 'desc') {
+                                ▼
+                                }
+                                @else {
+                                <span class="sort-placeholder">↕</span>
+                                }
+                            </span>
+                        </button>
+                        }
+                        @else {
+                        <span class="th-content">
+                            {{ col.label }}
+                        </span>
+                        }
+
+                    </th>
+                    }
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr *ngFor="let row of paginatedData()" [class.clickable-row]="clickableRows"
+                    [routerLink]="clickableRows ? [row[rowActionKey]] : null" [attr.tabindex]="clickableRows ? 0 : null"
+                    [attr.aria-label]="clickableRows ? 'Registro clicável. Pressione Enter para abrir.' : null"
+                    (keydown.enter)="clickableRows && activateRow($event)">
+                    <td *ngFor="let col of visibleColumns()">
+                        {{ formatValue(row[col.key], col) }}
+                    </td>
+                </tr>
+
+                <tr *ngIf="filteredData().length === 0">
+                    <td [attr.colspan]="visibleColumns().length" class="no-results">
+                        Nenhum resultado encontrado com os filtros atuais.
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Paginação -->
+    <div class="pagination-container" *ngIf="filteredData().length > 0">
+
+        <div class="pagination-info">
+
+            <span aria-live="polite" aria-atomic="true">
+                Exibindo {{ startItem() }}–{{ endItem() }} de {{ filteredData().length }} registros
+            </span>
+
+            <div class="page-size-selector">
+
+                <label for="page-size">
+                    Por página:
+                </label>
+
+                <select id="page-size" class="select page-size-select" [ngModel]="pageSize()"
+                    (ngModelChange)="onPageSizeChange($event)">
+                    @for (size of pageSizeOptions; track size) {
+                    <option [ngValue]="size">
+                        {{ size }}
+                    </option>
+                    }
+                </select>
+
+            </div>
+
+        </div>
+
+        <nav class="pagination-navigation" aria-label="Paginação da tabela">
+
+            <button type="button" class="pagination-button" [disabled]="currentPage() === 1" (click)="goToPage(1)"
+                aria-label="Ir para a primeira página">
+                «
+            </button>
+
+            <button type="button" class="pagination-button" [disabled]="currentPage() === 1" (click)="previousPage()"
+                aria-label="Ir para a página anterior">
+                ‹
+            </button>
+
+            @for (page of visiblePages(); track page) {
+            <button type="button" class="pagination-button" [class.active]="currentPage() === page"
+                [attr.aria-current]="currentPage() === page ? 'page' : null"
+                [attr.aria-label]="'Ir para a página ' + page" (click)="goToPage(page)">
+                {{ page }}
+            </button>
+            }
+
+            <button type="button" class="pagination-button" [disabled]="currentPage() === totalPages()"
+                (click)="nextPage()" aria-label="Ir para a próxima página">
+                ›
+            </button>
+
+            <button type="button" class="pagination-button" [disabled]="currentPage() === totalPages()"
+                (click)="goToPage(totalPages())" aria-label="Ir para a última página">
+                »
+            </button>
+
+        </nav>
+
+    </div>
+
+</div>

@@ -1,0 +1,65 @@
+<div class="container" *ngIf="article; else notFound">
+    <article class="article">
+
+        <header class="article-header">
+            <div class="tags">
+                <span class="tag" *ngFor="let tag of article.tags">
+                    {{ tag }}
+                </span>
+            </div>
+
+            <h1 class="article-title">
+                {{ article.title }}
+            </h1>
+
+            <div class="article-meta">
+                <span class="author">
+                    Por {{ article.author }}
+                </span>
+                <span class="separator">•</span>
+                <span>
+                    Última atualização feita dia {{ article.lastEdited }} por {{ article.lastEditedBy }}
+                </span>
+            </div>
+        </header>
+
+        <div class="article-body">
+
+            <div class="text-content">
+                <section class="content-section" *ngFor="let section of article.sections">
+                    <h2>{{ section.heading }}</h2>
+
+                    <ng-container *ngIf="section.type === 'references-list'; else normalContent">
+                        <ul class="references-list">
+                            <li *ngFor="let ref of section.references">
+                                <a [routerLink]="['/article', ref.anc_type, ref.anc_id]" class="reference">
+                                    {{ ref.anc_name }}
+                                </a>
+                            </li>
+                        </ul>
+                    </ng-container>
+
+                    <ng-template #normalContent>
+                        <p>{{ section.content }}</p>
+                    </ng-template>
+                </section>
+            </div>
+
+            <aside class="article-infobox" *ngIf="infobox">
+                <app-infobox [config]="infobox"></app-infobox>
+            </aside>
+
+        </div>
+
+        <app-comments></app-comments>
+
+    </article>
+</div>
+
+<ng-template #notFound>
+    <div class="container not-found-container">
+        <h2>Registro não encontrado.</h2>
+        <p>Parece que este item não existe ou foi removido dos arquivos da wiki.</p>
+        <a href="home">Voltar para o início</a>
+    </div>
+</ng-template>

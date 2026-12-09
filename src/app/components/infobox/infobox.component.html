@@ -1,0 +1,35 @@
+<div class="infobox" *ngIf="config">
+    <div class="infobox-title">
+        <h3>{{ config.title }}</h3>
+    </div>
+    <img src="{{ config.image }}" />
+    <section class="infobox-section" *ngFor="let section of config.sections">
+        <button *ngIf="section.title" type="button" class="infobox-section-header"
+            [class.collapsible]="section.collapsible" (click)="toggleSection(section)"
+            [attr.aria-expanded]="section.expanded">
+            <span class="infobox-section-title">
+                {{ section.title }}
+            </span>
+            <span *ngIf="section.collapsible" class="infobox-toggle" [class.expanded]="section.expanded">
+                <span class="arrow"></span>
+            </span>
+        </button>
+        <div class="infobox-section-content" *ngIf="!section.collapsible || section.expanded">
+            <div class="infobox-row" *ngFor="let item of section.items">
+                <div class="infobox-property">
+                    {{ item.label }}
+                </div>
+                <div class="infobox-value">
+                    <a *ngIf="item.link; else plainValue" [routerLink]="['/article', item.link.type, item.link.id]" class="infobox-link">
+                        {{ item.value }}
+                    </a>
+                    <ng-template #plainValue>
+                        <span>
+                            {{ item.value }}
+                        </span>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

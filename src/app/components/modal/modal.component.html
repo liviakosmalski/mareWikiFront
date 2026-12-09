@@ -1,0 +1,34 @@
+<dialog #dialogElement class="app-modal" [class.app-modal--small]="size === 'small'"
+    [class.app-modal--medium]="size === 'medium'" [class.app-modal--large]="size === 'large'"
+    [class.app-modal--full]="size === 'full'" [attr.aria-labelledby]="title ? titleId : null"
+    [attr.aria-describedby]="description ? descriptionId : null" [attr.aria-label]="title ? null : ariaLabel"
+    (click)="onDialogClick($event)" (cancel)="onDialogCancel($event)" (close)="onDialogClosed()">
+    <div class="app-modal__content">
+
+        <header class="app-modal__header">
+
+            <div class="app-modal__heading">
+
+                <h2 *ngIf="title" #modalTitle [id]="titleId" class="app-modal__title" tabindex="-1">
+                    {{ title }}
+                </h2>
+
+                <p *ngIf="description" [id]="descriptionId" class="app-modal__description">
+                    {{ description }}
+                </p>
+
+            </div>
+
+            <button *ngIf="showCloseButton" type="button" class="app-modal__close" aria-label="Fechar janela"
+                title="Fechar" (click)="requestClose()">
+                <span aria-hidden="true">×</span>
+            </button>
+
+        </header>
+
+        <section class="app-modal__body">
+            <ng-content></ng-content>
+        </section>
+
+    </div>
+</dialog>

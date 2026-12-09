@@ -1,0 +1,239 @@
+:host {
+    display: block;
+}
+
+/* Estrutura principal */
+
+.app-modal {
+    position: fixed;
+    inset: 0;
+
+    width: min(90%, 600px);
+    max-width: 100%;
+    max-height: min(85vh, 800px);
+
+    margin: auto;
+    padding: 0;
+
+    overflow: hidden;
+    box-sizing: border-box;
+
+    color: var(--text-light);
+    background: var(--bg-high);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.22);
+}
+
+.app-modal,
+.app-modal__content,
+.app-modal__header,
+.app-modal__body {
+    scrollbar-gutter: auto;
+}
+
+/* Tamanhos */
+
+.app-modal--small {
+    width: min(90%, 400px);
+}
+
+.app-modal--medium {
+    width: min(90%, 600px);
+}
+
+.app-modal--large {
+    width: min(90%, 850px);
+}
+
+.app-modal--full {
+    width: min(95%, 1200px);
+    max-height: 90vh;
+}
+
+/* Backdrop */
+
+.app-modal::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+/* Conteúdo */
+
+.app-modal__content {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-height: inherit;
+
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Cabeçalho */
+
+.app-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-width: 0;
+    flex-shrink: 0;
+
+    box-sizing: border-box;
+    padding: 22px 24px;
+
+    gap: 20px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.app-modal__heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.app-modal__title {
+    margin: 0;
+
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.app-modal__title:focus {
+    outline: none;
+}
+
+.app-modal__description {
+    margin: 6px 0 0;
+
+    color: var(--text-muted);
+
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Botão de fechar */
+
+.app-modal__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+
+    padding: 0;
+
+    color: var(--text-muted);
+    background: transparent;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-size: 1.8rem;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.app-modal__close:hover {
+    color: var(--text-light);
+    background: var(--bg-low);
+    border-color: var(--border);
+}
+
+/* Corpo */
+
+.app-modal__body {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    width: 100%;
+    box-sizing: border-box;
+
+    padding: 24px;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Foco acessível */
+
+.app-modal button:focus-visible,
+.app-modal a:focus-visible,
+.app-modal input:focus-visible,
+.app-modal select:focus-visible,
+.app-modal textarea:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* Responsividade */
+
+@media (max-width: 600px) {
+
+    .app-modal,
+    .app-modal--small,
+    .app-modal--medium,
+    .app-modal--large {
+        width: calc(100% - 24px);
+        max-height: 90vh;
+        border-radius: 10px;
+    }
+
+    .app-modal--full {
+        width: calc(100% - 16px);
+        max-height: 94vh;
+    }
+
+    .app-modal__header {
+        padding: 18px;
+        gap: 12px;
+    }
+
+    .app-modal__title {
+        font-size: 1.1rem;
+    }
+
+    .app-modal__body {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .app-modal__header {
+        padding: 14px;
+    }
+
+    .app-modal__body {
+        padding: 14px;
+    }
+}
+
+/* Movimento reduzido */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .app-modal__close {
+        transition: none;
+    }
+}

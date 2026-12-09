@@ -1,0 +1,12 @@
+h1 {
+    font-size: 4rem;
+    margin: 0;
+    color: var(--primary);
+}
+
+p {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+    margin: 16px 0 32px 0;
+}
+
