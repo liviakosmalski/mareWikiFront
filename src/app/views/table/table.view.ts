@@ -11,7 +11,7 @@ import {
   ResolvedTableViewConfig
 } from '../../interfaces/table/table-config.interface';
 
-import { TableConfigService } from '../../services/tables-config/tables-config';
+import { TableConfigService } from '../../services/tables-config/tables.service';
 
 @Component({
   selector: 'app-table-view',

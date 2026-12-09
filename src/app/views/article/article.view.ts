@@ -8,7 +8,7 @@ import { CommentsComponent } from '../../components/comments/comments.component'
 import { ArticleSectionComponent } from '../../components/article-section/article-section.component';
 
 import { Article } from '../../interfaces/article/article.interface';
-import { ArticleService } from '../../services/article/article';
+import { ArticleService } from '../../services/article/article.service';
 
 @Component({
   selector: 'app-article',
