@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
-import { InfoboxConfig, InfoboxSection } from '../../interfaces/infobox.interface';
+import { InfoboxConfig, InfoboxSection } from '../../interfaces/article/infobox.interface';
 
 @Component({
   selector: 'app-infobox',
