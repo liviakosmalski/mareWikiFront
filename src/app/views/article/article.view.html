@@ -2,7 +2,7 @@
     <article class="article">
 
         <header class="article-header">
-            <div class="tags">
+            <div class="tags" *ngIf="article.tags.length">
                 <span class="tag" *ngFor="let tag of article.tags">
                     {{ tag }}
                 </span>
@@ -16,9 +16,13 @@
                 <span class="author">
                     Por {{ article.author }}
                 </span>
+
                 <span class="separator">•</span>
+
                 <span>
-                    Última atualização feita dia {{ article.lastEdited }} por {{ article.lastEditedBy }}
+                    Última atualização feita dia
+                    {{ article.lastEditedAt | date:'dd/MM/yyyy' }}
+                    por {{ article.lastEditedBy }}
                 </span>
             </div>
         </header>
@@ -27,26 +31,33 @@
 
             <div class="text-content">
                 <section class="content-section" *ngFor="let section of article.sections">
+
                     <h2>{{ section.heading }}</h2>
 
-                    <ng-container *ngIf="section.type === 'references-list'; else normalContent">
-                        <ul class="references-list">
+                    <ng-container [ngSwitch]="section.type">
+
+                        <ul *ngSwitchCase="'references-list'" class="references-list">
+
                             <li *ngFor="let ref of section.references">
-                                <a [routerLink]="['/article', ref.anc_type, ref.anc_id]" class="reference">
-                                    {{ ref.anc_name }}
+                                <a [routerLink]="['/article', ref.type, ref.id]" class="reference">
+                                    {{ ref.name }}
                                 </a>
                             </li>
                         </ul>
+
+                        <p *ngSwitchCase="'text'">
+                            {{ section.content }}
+                        </p>
+
                     </ng-container>
 
-                    <ng-template #normalContent>
-                        <p>{{ section.content }}</p>
-                    </ng-template>
                 </section>
             </div>
 
-            <aside class="article-infobox" *ngIf="infobox">
-                <app-infobox [config]="infobox"></app-infobox>
+            <aside class="article-infobox" *ngIf="article.infobox">
+
+                <app-infobox [config]="article.infobox"></app-infobox>
+
             </aside>
 
         </div>
@@ -59,7 +70,11 @@
 <ng-template #notFound>
     <div class="container not-found-container">
         <h2>Registro não encontrado.</h2>
-        <p>Parece que este item não existe ou foi removido dos arquivos da wiki.</p>
+
+        <p>
+            Parece que este item não existe ou foi removido dos arquivos da wiki.
+        </p>
+
         <a href="home">Voltar para o início</a>
     </div>
 </ng-template>

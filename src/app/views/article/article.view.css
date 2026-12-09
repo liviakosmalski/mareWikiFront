@@ -53,6 +53,10 @@
     line-height: 1.6;
 }
 
+.content-section+.content-section {
+    margin-top: 32px;
+}
+
 .text-content h2 {
     margin-top: 0;
 }
@@ -60,12 +64,11 @@
 .reference {
     text-decoration: underline;
     color: var(--secondary);
-    transition: 0.3s color;
+    transition: color 0.3s;
 }
 
 .reference:hover {
     color: var(--primary);
-    transition: 0.3s color;
 }
 
 .reference:visited {
@@ -95,7 +98,6 @@
 }
 
 @media (max-width: 768px) {
-
     .article-header {
         padding-bottom: 16px;
         margin-bottom: 16px;
@@ -113,5 +115,4 @@
     .article-infobox {
         width: 100%;
     }
-
 }
