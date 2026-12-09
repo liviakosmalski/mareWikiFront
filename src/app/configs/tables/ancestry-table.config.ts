@@ -1,6 +1,6 @@
 import { AncestryResponseDTO } from '../../DTO/ancestry.dto';
 
-import { AncestryService } from '../../services/ancestry/ancestry';
+import { AncestryService } from '../../services/ancestry/ancestry.service';
 
 import { AncestryTableRow } from '../../interfaces/table/ancestry-table.interface';
 import { TableViewConfig } from '../../interfaces/table/table-config.interface';
