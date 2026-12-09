@@ -9,7 +9,7 @@ import {
   TableColumn,
   TableRow,
   ResolvedTableViewConfig
-} from '../../interfaces/table-config.interface';
+} from '../../interfaces/table/table-config.interface';
 
 import { TableConfigService } from '../../services/tables-config/tables-config';
 
