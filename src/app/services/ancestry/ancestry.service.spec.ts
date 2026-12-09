@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { AncestryService } from '../ancestry/ancestry';
+import { AncestryService } from './ancestry.service';
 
 describe('AncestryService', () => {
   let service: AncestryService;
