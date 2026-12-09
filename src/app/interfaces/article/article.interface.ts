@@ -4,8 +4,8 @@ import { InfoboxConfig } from './infobox.interface';
 export interface Article {
     id: string;
     type: string;
-
     title: string;
+
     tags: string[];
 
     author: string;
@@ -15,5 +15,6 @@ export interface Article {
     lastEditedAt: string;
 
     sections: ArticleSection[];
+
     infobox?: InfoboxConfig;
 }
