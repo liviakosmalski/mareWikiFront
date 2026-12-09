@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { TableConfigService } from './tables-config';
+import { TableConfigService } from './tables.service';
 
 describe('TableConfigService', () => {
   let service: TableConfigService;

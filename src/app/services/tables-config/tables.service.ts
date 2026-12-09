@@ -9,7 +9,7 @@ import {
   ResolvedTableViewConfig
 } from '../../interfaces/table/table-config.interface';
 
-import { AncestryService } from '../ancestry/ancestry';
+import { AncestryService } from '../ancestry/ancestry.service';
 
 import { createAncestryTableConfig } from '../../configs/tables/ancestry-table.config';
 
